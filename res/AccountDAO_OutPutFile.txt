@@ -1,0 +1,8 @@
+Enter your name : 
+Ashish
+Enter your gender (Male , Female , Others ) : 
+Male
+Enter your pinCode : 
+date20071993
+Number of rows affects : 1
+Your Account Number is : 12
