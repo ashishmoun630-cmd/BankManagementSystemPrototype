@@ -8,24 +8,37 @@ import java.io.IOException;
 public class InputHandler {
     private BufferedReader bufferedReader ;
     private String ReceivedInput ;
+    private long[] ReceivedInputLongFormated ;
     public InputHandler(String filePath ) {
         try {
             this.bufferedReader = new BufferedReader(new FileReader(filePath) ) ;
+            this.ReceivedInputLongFormated = new long[1] ;
         }
         catch (FileNotFoundException e ) {e.printStackTrace(); }
 
     }
 
-    public String nextString(){
+    public void takeInput() {
         try {
-            while ( (this.ReceivedInput = this.bufferedReader.readLine()) == null ) {
+            while ((this.ReceivedInput = this.bufferedReader.readLine()) == null) {
                 try { Thread.sleep(250); }
-                catch (Exception e) {e.printStackTrace();}
+                catch (Exception e) { e.printStackTrace(); }
             }
-            return this.ReceivedInput.trim() ;
         }
-        catch (IOException e ) {e.printStackTrace(); }
-        return null ;
+        catch (IOException e ) {
+            e.printStackTrace() ;
+        }
+    }
+
+    public String nextString() {
+        this.takeInput() ;
+        return this.ReceivedInput.trim() ;
+    }
+
+    public long nextLong() {
+        this.takeInput();
+        OtherUsefulUtilities.isParseable(this.ReceivedInput, this.ReceivedInputLongFormated);
+        return this.ReceivedInputLongFormated[0];
     }
 
 

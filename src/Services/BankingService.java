@@ -10,12 +10,13 @@ import java.util.Scanner;
 public class BankingService {
     private Connection connection ;
     private AccountDAO accountDAO ;
+    private Scanner scanner ;
 
 
 
 
     public BankingService(){
-
+        this.scanner = new Scanner(System.in) ;
         try {
             this.connection = DBConnection.getConnection();
             this.connection.setAutoCommit(false);
@@ -27,7 +28,14 @@ public class BankingService {
     }
 
     public void start(){
-        this.accountDAO.createAccount() ;
+        int input = 0 ;
+        while (input > -1 ) {
+            input = scanner.nextInt() ;
+
+            if(input == 1 ) accountDAO.createAccount() ;
+            else if (input == 2 ) accountDAO.getAccountByNumber() ;
+            else if(input == 3 ) accountDAO.deleteAccount() ;
+        }
     }
 
 
