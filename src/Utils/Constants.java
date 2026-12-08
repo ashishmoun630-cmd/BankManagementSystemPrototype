@@ -1,9 +1,9 @@
 package Utils;
 
 public class Constants {
-    public final static String AccDAO_Output_FilePath =
+    public final static String Output_FilePath =
             "res/AccountDAO_OutPutFile.txt" ;
-    public final static String AccDAO_Input_FilePath =
+    public final static String Input_FilePath =
             "res/AccountDAO_InPutFile.txt" ;
 
     public record AccountTable() {

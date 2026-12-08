@@ -1,1 +1,29 @@
 somethings for me to write
+
+## Day 1 --> 
+	* Prepared basic skeleton for the prototype , like all the packages , and MySQL tables .
+	* Implemented --> BankingService.java & DBConnection.java classes . 
+
+## Day 2 --> 
+	* Implemented (not completely of Course ) --> 
+				* Account.java class for data representation of bank accounts : createAccount() 
+				* Utils classes : InputHanlder.java , MessagePrinter.java , Constants.java 
+				* Also file IO 
+
+## Day 3 --> No progress .
+## Day 4 --> No progress .
+
+## Day 5 --> 
+	* Implemented getAccountByNumber() : both with input and no input .
+	* Centralised Column indexes for Account table in Constants.java . 
+	* Also Centralised pin Hashing and Authentication in one java class .
+	* Implemented nextLong() in InputHandler.java
+	* Created new class for extra util funtions and attributes .
+
+	Note --> Deleting account funtion is not properly handled yet ( the errors and exceptions ) 
+
+## Day 6 --> 
+	* Restructured the whole code , by shift most interactions and 
+		working from AccountDAO.java to BankingServices.java .
+	* Created new Model --> Admin.java 
+		 

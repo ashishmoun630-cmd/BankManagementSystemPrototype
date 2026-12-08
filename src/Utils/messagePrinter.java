@@ -4,11 +4,11 @@ import java.io.BufferedWriter ;
 import java.io.FileWriter;
 import java.io.IOException;
 
-public class messagePrinter {
+public class MessagePrinter {
     private BufferedWriter bufferedWriter ;
 
 
-    public messagePrinter(String filePath ){
+    public MessagePrinter(String filePath ){
         try {
             this.bufferedWriter = new BufferedWriter( new FileWriter(filePath) ) ;
         }

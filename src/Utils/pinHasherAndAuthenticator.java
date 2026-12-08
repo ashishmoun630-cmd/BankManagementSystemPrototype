@@ -1,6 +1,6 @@
 package Utils;
 
-public class pinHasherAndAuthenticator {
+public class PinHasherAndAuthenticator {
     public static String pinHash(String pin ) {
         return pin ;
     }
