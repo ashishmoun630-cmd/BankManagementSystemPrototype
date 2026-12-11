@@ -2,6 +2,7 @@ package Services;
 import DAO.AccountDAO;
 import DataBase.DBConnection;
 import Models.Account;
+import Models.Pair;
 import Utils.Constants;
 import Utils.InputHandler;
 import Utils.MessagePrinter;
@@ -9,6 +10,7 @@ import Utils.PinHasherAndAuthenticator;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Locale;
 import java.util.Scanner;
 
 public class BankingService {
@@ -62,6 +64,14 @@ public class BankingService {
                 this.deleteAccount() ;
                 continue ;
             }
+            else if (input == 4 ) {
+                this.UpdateAccount() ;
+            }
+            else if(input == 5 ){
+                this.accountExists() ;
+            }
+
+
             else if (input == -1 ) {
                 System.exit(-1) ;
             }
@@ -74,15 +84,27 @@ public class BankingService {
     }
 
     private void showOptions(){
-        String message = "Enter 1 to Create an account !\n" ;
+        String message = "\n#################################\n" ;
+        message += "Enter 1 to Create an account\n" ;
         message += "Enter 2 to Check an account\n" ;
         message += "Enter 3 to delete an account\n" ;
-
+        message += "Enter 4 to update an account\n" ;
+        message += "Enter 5 to check existence of an account\n" ;
 
 
         message += "Enter -1 to Leave !" ;
+        message += "\n#################################\n" ;
         this.messagePrinter.writeMessage(message) ;
 
+    }
+    private void showUpdateAccountOptions(){
+        String message = "\n#################################\n" ;
+        message += "Enter 1 to Update holder's name !\n" ;
+        message += "Enter 2 to Update holder's gender !\n" ;
+        message += "Enter 3 to Update pin Code \n" ;
+
+        message += "Enter -1 to Leave !" ;
+        message += "\n#################################\n" ;
     }
 
     private void createAccount(){
@@ -108,23 +130,13 @@ public class BankingService {
         this.messagePrinter.writeMessage(""+accountNumber );
     }
     private void getAccount(){
-        this.messagePrinter.writeMessage("Enter the account number you want to check : ");
-        long accountNumber = this.inputHandler.nextLong() ;
-        Account account = accountDAO.getAccountByNumber(accountNumber ) ;
+        Pair<Account , Long> pair = this.accountNumberAndPinAuthentication() ;
+        if(pair == null ) return ;
+        Account account = pair.getObject1() ;
 
-        if(account == null ) {
-            this.messagePrinter.writeMessage("This account does not exists !");
-            return ;
-        }
-
-        if ( pinCodeAuthentication( account ) ) {
-            this.messagePrinter.writeMessage("Account holder is : "
-                    + account.getHolderName() + " ( " + account.getHolderGender() + " )" );
-            this.messagePrinter.writeMessage("Current Balance is : ₹ " + account.getBalance() );
-        }
-        else {
-            this.messagePrinter.writeMessage("Incorrect pin Code !");
-        }
+        this.messagePrinter.writeMessage("Account holder is : "
+                + account.getHolderName() + " ( " + account.getHolderGender() + " )" );
+        this.messagePrinter.writeMessage("Current Balance is : ₹ " + account.getBalance() );
 
     }
     private boolean pinCodeAuthentication(Account account ) {
@@ -133,28 +145,100 @@ public class BankingService {
         boolean isCorrect_PinCode = PinHasherAndAuthenticator.authenticate(pinCode , account.getPinHash() ) ;
         return isCorrect_PinCode ;
     }
-
-    private void deleteAccount(){
-        this.messagePrinter.writeMessage("Enter the account number you want to check : ");
+    private long askForAccountNumber(){
+        this.messagePrinter.writeMessage("Enter the account number : ");
         long accountNumber = this.inputHandler.nextLong() ;
+        return accountNumber ;
+    }
+    private Pair<Account , Long > accountNumberAndPinAuthentication(){
+        long accountNumber = this.askForAccountNumber() ;
         Account account = accountDAO.getAccountByNumber(accountNumber ) ;
 
         if(account == null ) {
             this.messagePrinter.writeMessage("This account does not exists !");
+            return null ;
+        }
+
+        if ( pinCodeAuthentication( account ) ) return new Pair<>(account , accountNumber ) ;
+        this.messagePrinter.writeMessage("Incorrect pin Code !") ;
+        return null ;
+    }
+
+    private void deleteAccount(){
+        Pair<Account , Long> pair = this.accountNumberAndPinAuthentication() ;
+        if(pair == null ) return ;
+        long accountNumber = pair.getObject2() ;
+
+        boolean isDeleted = accountDAO.deleteAccount(accountNumber) ;
+        if( isDeleted ) this.messagePrinter.writeMessage("Account Deleted properly !");
+        else {
+            this.messagePrinter.writeMessage("Could not delete this account !");
+        }
+
+    }
+
+    private void UpdateAccount(){
+        Pair<Account , Long> pair = this.accountNumberAndPinAuthentication() ;
+        if(pair == null ) return ;
+        this.showOptions() ;
+        long input = this.inputHandler.nextLong() ;
+
+        boolean updated = false ;
+        long account_number = pair.getObject2() ;
+
+        if(input == 1 ) {
+            this.messagePrinter.writeMessage("Enter your new name : ");
+            String name = this.inputHandler.nextString() ;
+            try {
+                updated = this.accountDAO.UpdateAccountName(account_number, name);
+            }
+            catch (SQLException e) {
+                this.messagePrinter.writeMessage("Could not Update account Credentials properly !") ;
+            }
+        }
+        else if (input == 2 ) {
+            this.messagePrinter.writeMessage("Enter your correct Gender (Male , Female , Others ) : ");
+            String gender = this.inputHandler.nextString() ;
+            try {
+                updated = this.accountDAO.UpdateAccountGender(account_number , gender ) ;
+            }
+            catch (SQLException e){
+                this.messagePrinter.writeMessage("Could not Update account Credentials properly !") ;
+            }
+        }
+        else if (input == 3 ) {
+            this.messagePrinter.writeMessage("Enter your new pin Code : ");
+            String pinCode = this.inputHandler.nextString() ;
+            String pinHash = PinHasherAndAuthenticator.pinHash(pinCode) ;
+            try {
+                updated = this.accountDAO.UpdateAccountPinHash(account_number , pinHash ) ;
+            }
+            catch (SQLException e ){
+                this.messagePrinter.writeMessage("Could not Update account Credentials properly !");
+            }
+        }
+        else if(input == -1 ) {
             return ;
         }
-
-        if ( pinCodeAuthentication( account ) ) {
-            boolean isDeleted = accountDAO.deleteAccount(accountNumber) ;
-            if(isDeleted ) this.messagePrinter.writeMessage("Account Deleted properly !");
-            else {
-                this.messagePrinter.writeMessage("Could not delete this account !");
-            }
-
-        }
         else {
-            this.messagePrinter.writeMessage("Incorrect pin Code !");
+            this.messagePrinter.writeMessage("Invalid Option !");
         }
+
+        if(updated ) this.messagePrinter.writeMessage("Updated successfully !");
+        else this.messagePrinter.writeMessage("Could Not Update") ;
+
+    }
+    private void accountExists(){
+        long account_number = this.askForAccountNumber() ;
+        try {
+            boolean account_exists = this.accountDAO.accountExists(account_number);
+            if (account_exists) this.messagePrinter.writeMessage("This account exists !");
+            else this.messagePrinter.writeMessage("It does not exists !");
+        }
+        catch (SQLException e) {
+            this.messagePrinter.writeMessage("SQL connection failed !");
+        }
+
     }
 
 

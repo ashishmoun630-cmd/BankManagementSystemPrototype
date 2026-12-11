@@ -1,0 +1,26 @@
+
+#################################
+Enter 1 to Create an account
+Enter 2 to Check an account
+Enter 3 to delete an account
+Enter 4 to update an account
+Enter 5 to check existence of an account
+Enter -1 to Leave !
+#################################
+
+Enter your name : 
+Enter your Gender : 
+Enter your pin Code : 
+date20071993
+Your account Number is : 
+21
+
+#################################
+Enter 1 to Create an account
+Enter 2 to Check an account
+Enter 3 to delete an account
+Enter 4 to update an account
+Enter 5 to check existence of an account
+Enter -1 to Leave !
+#################################
+

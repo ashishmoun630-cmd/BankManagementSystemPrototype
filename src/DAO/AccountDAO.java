@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 import Models.Account;
@@ -88,5 +90,69 @@ public class AccountDAO {
 
     }
 
+    public List<Account> getAllAccounts() throws SQLException {
+        String getAllAcc_Query = "Select * FROM accounts ;" ;
+        PreparedStatement getAllAcc_Statement = this.connection.prepareStatement(getAllAcc_Query);
+        ResultSet resultSet = getAllAcc_Statement.executeQuery();
+
+        List<Account> listOfAllAccounts = new ArrayList<>();
+        while (resultSet.next()) {
+            listOfAllAccounts.add(new Account(resultSet)) ;
+        }
+        return listOfAllAccounts ;
+
+    }
+
+    public boolean UpdateAccountName( long account_number , String new_Name ) throws SQLException {
+        String updateQuery = "UPDATE accounts set holder_name = ? WHERE account_number = ? ;" ;
+
+        try ( PreparedStatement updateStatement = this.connection.prepareStatement(updateQuery)) {
+            updateStatement.setString(1, new_Name);
+            updateStatement.setLong(2, account_number);
+            int numberOFRowsAffected = updateStatement.executeUpdate();
+            if (numberOFRowsAffected == 1) this.connection.commit();
+            else this.connection.rollback();
+
+            return numberOFRowsAffected == 1 ;
+        }
+    }
+    public boolean UpdateAccountGender( long account_number , String updatedGender ) throws SQLException {
+        String updateQuery = "UPDATE accounts set gender = ? WHERE account_number = ? ;" ;
+
+        try( PreparedStatement updateStatement = this.connection.prepareStatement(updateQuery) ) {
+            updateStatement.setString(1, updatedGender);
+            updateStatement.setLong(2, account_number);
+            int numberOFRowsAffected = updateStatement.executeUpdate();
+            if (numberOFRowsAffected == 1) this.connection.commit();
+            else this.connection.rollback();
+
+            return numberOFRowsAffected == 1;
+        }
+    }
+    public boolean UpdateAccountPinHash( long account_number , String new_PinHash ) throws SQLException {
+        String updateQuery = "UPDATE accounts set pin_hash = ? WHERE account_number = ? ;" ;
+
+        try ( PreparedStatement updateStatement = this.connection.prepareStatement(updateQuery) ) {
+            updateStatement.setString(1, new_PinHash);
+            updateStatement.setLong(2, account_number);
+
+            int numberOFRowsAffected = updateStatement.executeUpdate();
+            if (numberOFRowsAffected == 1) this.connection.commit();
+            else this.connection.rollback();
+
+            return numberOFRowsAffected == 1;
+        }
+    }
+
+    public boolean accountExists(long account_number ) throws SQLException {
+        String existCheckQuery = "SELECT 1 from accounts WHERE account_number = ? ; " ;
+        PreparedStatement existence_Statement = this.connection.prepareStatement(existCheckQuery) ;
+        existence_Statement.setLong(1 , account_number );
+        ResultSet resultSet = existence_Statement.executeQuery() ;
+
+        boolean account_exists = resultSet.next() ;
+        return account_exists ;
+
+    }
 
 }
