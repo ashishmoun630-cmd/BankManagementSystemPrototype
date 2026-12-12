@@ -43,6 +43,10 @@ public class InputHandler {
         return this.ReceivedInputLongFormated[0];
     }
 
+    public Double nextDouble(){
+        return (double) nextLong() ;
+    }
+
 
 
 

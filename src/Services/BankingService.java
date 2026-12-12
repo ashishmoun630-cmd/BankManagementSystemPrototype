@@ -8,9 +8,9 @@ import Utils.InputHandler;
 import Utils.MessagePrinter;
 import Utils.PinHasherAndAuthenticator;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Locale;
 import java.util.Scanner;
 
 public class BankingService {
@@ -71,6 +71,9 @@ public class BankingService {
                 this.accountExists() ;
             }
 
+            else if(input == 6 ) {
+                this.balanceRelated() ;
+            }
 
             else if (input == -1 ) {
                 System.exit(-1) ;
@@ -90,6 +93,7 @@ public class BankingService {
         message += "Enter 3 to delete an account\n" ;
         message += "Enter 4 to update an account\n" ;
         message += "Enter 5 to check existence of an account\n" ;
+        message += "Enter 6 for balance related stuff !\n" ;
 
 
         message += "Enter -1 to Leave !" ;
@@ -105,6 +109,14 @@ public class BankingService {
 
         message += "Enter -1 to Leave !" ;
         message += "\n#################################\n" ;
+    }
+    private void showBalanceRelatedOptions(){
+        String message = "\n####################\n" ;
+        message += "Enter 1 to check balance .\n" ;
+        message += "Enter 2 to deposit some amount .\n" ;
+        message += "Enter 3 to withdraw some amount .\n" ;
+        message += "\n####################\n" ;
+        this.messagePrinter.writeMessage(message) ;
     }
 
     private void createAccount(){
@@ -180,7 +192,7 @@ public class BankingService {
     private void UpdateAccount(){
         Pair<Account , Long> pair = this.accountNumberAndPinAuthentication() ;
         if(pair == null ) return ;
-        this.showOptions() ;
+        this.showUpdateAccountOptions() ;
         long input = this.inputHandler.nextLong() ;
 
         boolean updated = false ;
@@ -239,6 +251,69 @@ public class BankingService {
             this.messagePrinter.writeMessage("SQL connection failed !");
         }
 
+    }
+
+    private void balanceRelated(){
+        this.showBalanceRelatedOptions() ;
+        long input = this.inputHandler.nextLong() ;
+        if(input == -1 ) return ;
+        if(input > 3 ) {
+            this.messagePrinter.writeMessage("Invalid option !");
+            return ;
+        }
+
+        Pair<Account , Long> pair = this.accountNumberAndPinAuthentication() ;
+        if(pair == null ) return ;
+
+        if(input == 1 ) {
+            checkBalance(pair) ;
+            return ;
+        }
+
+
+        this.messagePrinter.writeMessage("Enter the amount : ");
+        BigDecimal amount = new BigDecimal( inputHandler.nextDouble() ) ;
+        if( amount.floatValue() < 0 ) {
+            this.messagePrinter.writeMessage("Invalid amount !");
+            return ;
+        }
+
+        if(input == 2 ) deposit(amount , pair ) ;
+        else withdraw(amount , pair ) ;
+    }
+
+    private void checkBalance(Pair<Account , Long > pair ){
+        BigDecimal balance = pair.getObject1().getBalance() ;
+        this.messagePrinter.writeMessage("Your current balance is : ₹ " + balance.floatValue() ) ;
+    }
+
+    private void deposit(BigDecimal amount , Pair<Account , Long > pair ){
+        try {
+            boolean transactionWentThrough =  this.accountDAO.updateBalance(amount, pair.getObject2()) ;
+            if( transactionWentThrough ) {
+                this.messagePrinter.writeMessage("Money deposited successfully !");
+            }
+            else {
+                this.messagePrinter.writeMessage("Transaction failed !") ;
+            }
+        }
+        catch (SQLException e){
+            this.messagePrinter.writeMessage("SQL connection failed !");
+        }
+    }
+    private void withdraw(BigDecimal amount , Pair<Account , Long> pair ){
+        try {
+            boolean transactionWentThrough =  this.accountDAO.updateBalance( amount.negate() , pair.getObject2()) ;
+            if( transactionWentThrough ) {
+                this.messagePrinter.writeMessage("Money withdraw successful !");
+            }
+            else {
+                this.messagePrinter.writeMessage("Transaction failed !") ;
+            }
+        }
+        catch (SQLException e){
+            this.messagePrinter.writeMessage("SQL connection failed !");
+        }
     }
 
 

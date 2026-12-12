@@ -1,5 +1,6 @@
 package DAO;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -153,6 +154,18 @@ public class AccountDAO {
         boolean account_exists = resultSet.next() ;
         return account_exists ;
 
+    }
+
+    public boolean updateBalance(BigDecimal change_balance_By , long account_number ) throws SQLException {
+        String updateBalanceQuery = "UPDATE accounts SET balance = balance + ? WHERE account_number = ? ; " ;
+        PreparedStatement updateBalanceStatement = this.connection.prepareStatement(updateBalanceQuery) ;
+        updateBalanceStatement.setLong(2 , account_number );
+        updateBalanceStatement.setBigDecimal(1 , change_balance_By );
+
+        int number_of_rows_affected = updateBalanceStatement.executeUpdate() ;
+        if(number_of_rows_affected == 1 ) this.connection.commit() ;
+        else this.connection.rollback() ;
+        return number_of_rows_affected == 1 ;
     }
 
 }

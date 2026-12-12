@@ -5,15 +5,12 @@ Enter 2 to Check an account
 Enter 3 to delete an account
 Enter 4 to update an account
 Enter 5 to check existence of an account
-Enter -1 to Leave !
+Enter 6 to check balance !Enter -1 to Leave !
 #################################
 
-Enter your name : 
-Enter your Gender : 
-Enter your pin Code : 
-date20071993
-Your account Number is : 
-21
+Enter the account number : 
+Enter your security pin Code : 
+Your current balance is : ₹ 0.0
 
 #################################
 Enter 1 to Create an account
@@ -21,6 +18,6 @@ Enter 2 to Check an account
 Enter 3 to delete an account
 Enter 4 to update an account
 Enter 5 to check existence of an account
-Enter -1 to Leave !
+Enter 6 to check balance !Enter -1 to Leave !
 #################################
 

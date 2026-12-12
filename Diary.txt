@@ -25,9 +25,25 @@ somethings for me to write
 ## Day 6 --> 
 	* Restructured the whole code , by shift most interactions and 
 		working from AccountDAO.java to BankingServices.java .
+
 	* Created new Model --> Admin.java 
 ## Day 7 ( 9/12/2026) --> 
 	* Implemented getAllAccounts() and UpdateAccount() .
 	* Added new class in utils --> Pair<T1,T2> 
 
+## Day 8 ( 10/12/2026)--> No Progress 
+
+## Day 9 ( 11/12/2026) --> 
+	* Added accountExists() fxn in AccDAO.java
+ 	* askForAccNum() in BakServices.java 
+
+## Day 10( 12/12/2026) --> 
+	* Implemented Balance Related Funtions in BankingServies.java like : 
+			* Deposit , Withdraw , Check Balance .
+	* Implemented nextDouble() function in InputHanler.java .
+
+
+
+
+ 		
 		 
